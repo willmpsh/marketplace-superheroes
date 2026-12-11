@@ -1,0 +1,20 @@
+<!-- MPSH POP 01c · Pop-up countdown (AEvent) -->
+<style>
+.bbr-pcd{display:flex;justify-content:center;gap:8px;margin:0 auto;font-family:'Montserrat',sans-serif}
+.bbr-pcd>div{width:72px;text-align:center;border-radius:10px;background:rgba(127,227,245,.07);border:1px solid rgba(127,227,245,.3);padding:10px 0}
+.bbr-pcd b{display:block;font-family:'Poppins',sans-serif;font-weight:700;font-size:26px;line-height:1;color:#fff}
+.bbr-pcd span{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;color:#7fe3f5;margin-top:5px}
+@media (max-width:767px){.bbr-pcd>div{width:auto;flex:1;max-width:68px}.bbr-pcd b{font-size:22px}}
+</style>
+<div class="bbr-pcd" id="bbrPcd" style="display:none"><div><b data-u="days">00</b><span>DAYS</span></div><div><b data-u="hours">00</b><span>HOURS</span></div><div><b data-u="minutes">00</b><span>MINS</span></div><div><b data-u="seconds">00</b><span>SECS</span></div></div>
+<script>
+(function(){
+if(window.mpshPcd)return;window.mpshPcd=1;
+function p(n){n=parseInt(n,10)||0;return (n<10?'0':'')+n}
+function ae(id){var e=document.getElementById(id);return e&&/\d/.test(e.textContent)?e.textContent.replace(/\D/g,''):null}
+function vals(){var v=[ae('days'),ae('hours'),ae('minutes'),ae('seconds')];return v.indexOf(null)<0?v:null}
+var w=document.getElementById('bbrPcd'),u=['days','hours','minutes','seconds'];
+function tick(){var v=vals();if(!v){w.style.display='none';return;}w.style.display='';for(var i=0;i<4;i++){w.querySelector('[data-u="'+u[i]+'"]').textContent=p(v[i]);}}
+tick();setInterval(tick,1000);
+})();
+</script>

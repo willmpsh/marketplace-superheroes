@@ -1,0 +1,44 @@
+<!-- MPSH REG 06c v2 · Floating bottom bar (AEvent countdown) -->
+<style>
+#ftBar{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(7,10,18,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(127,227,245,.35);box-shadow:0 -10px 40px rgba(0,0,0,.5);font-family:'Montserrat',sans-serif;transform:translateY(110%);transition:transform .35s ease}
+#ftBar.show{transform:none}
+#ftBar .in{display:flex;align-items:center;gap:24px;padding:12px 32px;max-width:1120px;margin:0 auto}
+#ftBar .lbl{flex:1;min-width:0}
+#ftBar .k{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;color:#7fe3f5}
+#ftBar .k i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 8px #ff4d6d;margin-right:8px}
+#ftBar .d{font-size:14px;color:#b7bfd0;margin-top:4px}
+#ftBar .cd{display:flex;gap:8px}
+#ftBar .cd div{width:62px;text-align:center;border-radius:8px;background:rgba(127,227,245,.07);border:1px solid rgba(127,227,245,.3);padding:8px 0}
+#ftBar .cd b{display:block;font-family:'Poppins',sans-serif;font-size:22px;line-height:1;color:#fff}
+#ftBar .cd span{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;color:#7fe3f5;margin-top:4px}
+#ftBar a{flex:none;padding:16px 32px;border-radius:12px;background:linear-gradient(180deg,#8fe9f8,#45c6e0);color:#04121a !important;text-decoration:none;font-family:'Poppins',sans-serif;font-weight:700;font-size:19px;text-transform:uppercase;box-shadow:0 0 30px rgba(127,227,245,.4)}
+@media (max-width:767px){#ftBar .in{flex-wrap:wrap;gap:10px;padding:10px 14px}#ftBar .lbl{display:none}#ftBar .cd{flex:1;justify-content:center;gap:6px}#ftBar .cd div{width:auto;flex:1;max-width:64px;padding:6px 0}#ftBar .cd b{font-size:18px}#ftBar a{flex:1 1 100%;text-align:center;padding:14px;font-size:17px}}
+</style>
+<div id="ftBar"><div class="in">
+<div class="lbl"><div class="k"><i></i>FREE LIVE TRAINING STARTS IN</div><div class="d">{{!reg-dayofweek}}, {{!reg-month}} {{!reg-dayofmonth}} @ {{!reg-timeZone}}</div></div>
+<div class="cd" id="ftCd" style="display:none"><div><b id="ftD">00</b><span>DAYS</span></div><div><b id="ftH">00</b><span>HOURS</span></div><div><b id="ftM">00</b><span>MINS</span></div><div><b id="ftS">00</b><span>SECS</span></div></div>
+<a href="#open-popup" id="ftBtn">Save My Free Seat →</a>
+</div></div>
+<!-- AEvent fills this hidden timer from the page header script; the bar copies it. Keep only ONE of these per page. -->
+<div class="countdown-box" style="display:none" aria-hidden="true"><div class="countdown-row">
+<div class="countdown-section"><div class="countdown-amount" id="days"></div><div class="countdown-period"></div></div>
+<div class="countdown-section"><div class="countdown-amount" id="hours"></div><div class="countdown-period"></div></div>
+<div class="countdown-section"><div class="countdown-amount" id="minutes"></div><div class="countdown-period"></div></div>
+<div class="countdown-section"><div class="countdown-amount" id="seconds"></div><div class="countdown-period"></div></div>
+</div></div>
+<script>
+(function(){
+if(window.mpshFtBar)return;window.mpshFtBar=1;
+function set(d,h,m,s){document.getElementById('ftD').textContent=p(d);document.getElementById('ftH').textContent=p(h);document.getElementById('ftM').textContent=p(m);document.getElementById('ftS').textContent=p(s);}
+function p(n){n=parseInt(n,10)||0;return (n<10?'0':'')+n}
+function ae(id){var e=document.getElementById(id);return e&&/\d/.test(e.textContent)?e.textContent.replace(/\D/g,''):null}
+function vals(){var v=[ae('days'),ae('hours'),ae('minutes'),ae('seconds')];return v.indexOf(null)<0?v:null}
+var cd=document.getElementById('ftCd');
+function tick(){var v=vals();if(!v){cd.style.display='none';return;}cd.style.display='';set(v[0],v[1],v[2],v[3]);}
+tick();setInterval(tick,1000);
+var bar=document.getElementById('ftBar');
+function chk(){bar.classList.toggle('show',window.scrollY>500||document.body.scrollHeight<=window.innerHeight+10)}
+window.addEventListener('scroll',chk);chk();
+document.getElementById('ftBtn').addEventListener('click',function(e){var n=[].slice.call(document.querySelectorAll('a[href="#open-popup"]')).filter(function(a){return a.id!=='ftBtn'})[0];if(n){e.preventDefault();n.click();}});
+})();
+</script>
