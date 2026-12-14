@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MPSH Xmas party scores</title>
-<meta name="claude:search" content="A Christmas party scoreboard for ten games. The host adds players and picks the winner of each game, who gets 10 points. In race rounds each player backs an option and everyone who backed the winning option gets 10 points. Guests see a read-only live leaderboard with a present-box podium, candy-cane score bars, falling snow and twinkling lights.">
+<meta name="claude:search" content="A Christmas party scoreboard for ten games. The host adds players and picks the winner of each game, who gets 10 points. In race rounds each player backs an option and everyone who backed the winning option gets 10 points. Guests see a read-only live leaderboard with a present-box podium for first, second and last place, candy-cane score bars, falling snow and twinkling lights.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style id="css">
@@ -34,13 +34,14 @@ h2{font:700 clamp(40px,6vw,64px)/1.05 "Mountains of Christmas",Georgia,serif;mar
 .pod .pn{font-weight:800;font-size:clamp(17px,2.6vw,26px);line-height:1.15;overflow-wrap:anywhere}
 .pod .pp{font-weight:800;font-size:clamp(26px,4.5vw,48px);line-height:1.1;color:var(--red)}
 .pod .pp small,.pt small{font-size:.45em;margin-left:3px}
-.box{position:relative;margin-top:36px;border-radius:10px 10px 4px 4px;display:flex;align-items:center;justify-content:center;font:700 clamp(40px,7vw,72px)/1 "Mountains of Christmas",serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25);box-shadow:inset 0 -14px 0 rgba(0,0,0,.15)}
+.box{position:relative;margin-top:36px;border-radius:10px 10px 4px 4px;display:flex;align-items:center;justify-content:center;font:700 clamp(32px,5.5vw,60px)/1 "Mountains of Christmas",serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25);box-shadow:inset 0 -14px 0 rgba(0,0,0,.15)}
 .box::before{content:"";position:absolute;inset:0 calc(50% - 9px);background:rgba(255,255,255,.85)}
 .box span{position:relative;background:inherit;padding:0 6px;border-radius:8px}
 .box svg{position:absolute;top:-30px;left:50%;width:64px;height:36px;transform:translateX(-50%)}
 .p1 .box{height:clamp(150px,22vw,220px);background:var(--gold);color:var(--red2)}
 .p2 .box{height:clamp(110px,16vw,160px);background:var(--green)}
-.p3 .box{height:clamp(84px,12vw,120px);background:var(--blue)}
+.p3 .box{height:clamp(84px,12vw,120px);background:#2b2b33;font-size:clamp(30px,5vw,52px)}
+.p3 .pn{color:#555}
 .p1 .pn{color:var(--red2)}
 .crown{display:block;width:56px;height:56px;margin:0 auto 4px;animation:bob 2s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-6px) rotate(6deg)}}
@@ -107,7 +108,7 @@ footer{text-align:center;padding:10px 16px 40px;font:700 28px "Mountains of Chri
 <svg id="lights" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1200 56"></svg>
 <div class="in">
 <h1>MPSH Christmas games</h1>
-<p>Ten games, 10 points per win. Most points at the end takes the crown.</p>
+<p>Ten games, 10 points per win. Prizes for 1st, 2nd and last place.</p>
 </div>
 <svg class="scene" aria-hidden="true" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice">
 <defs><linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe9f2"/></linearGradient></defs>
@@ -188,12 +189,15 @@ function render(){
   const ranked=[...S.players].sort((a,b)=>sc[b.id]-sc[a.id]||a.name.localeCompare(b.name));
   const max=Math.max(1,...ranked.map(p=>sc[p.id]));
   const rk={};let rank=0,prev=-1;ranked.forEach((p,i)=>{if(sc[p.id]!==prev){rank=i+1;prev=sc[p.id]}rk[p.id]=rank});
-  const pod=ranked.filter(p=>sc[p.id]>0).slice(0,3);
-  $('podium').style.display=pod.length?'':'none';
-  $('podium').innerHTML=[1,0,2].map(i=>{const p=pod[i];if(!p)return '<div></div>';
-    return `<div class="pod p${i+1}">${i===0?CROWN:''}<div class="pn">${esc(p.name)}</div><div class="pp">${sc[p.id]}<small>pts</small></div><div class="box">${BOW}<span>${rk[p.id]}</span></div></div>`}).join('');
-  const rest=ranked.filter(p=>!pod.includes(p));
-  $('rows').innerHTML=(S.players.length&&!pod.length?'<p class="hint">The first win unwraps the podium</p>':'')+(ranked.length?rest.map(p=>`<div class="row"><span class="rk">${rk[p.id]}</span><span class="nm">${esc(p.name)}</span><span class="bar"><i style="width:${sc[p.id]/max*100}%"></i></span><span class="pt">${sc[p.id]}<small>pts</small></span></div>`).join(''):'<p class="empty">Add players and the scores show up here.</p>');
+  const lv=[...new Set(ranked.map(p=>sc[p.id]))];
+  const live=lv.length>1;
+  const grp=v=>ranked.filter(p=>sc[p.id]===v);
+  const spots=live?[{c:'p2',t:'2nd',v:lv[1]},{c:'p1',t:'1st',v:lv[0]},{c:'p3',t:'Last',v:lv.length>2?lv[lv.length-1]:null}]:[];
+  $('podium').style.display=live?'':'none';
+  $('podium').innerHTML=spots.map(x=>{if(x.v==null)return '<div></div>';const g=grp(x.v);
+    return `<div class="pod ${x.c}">${x.c==='p1'?CROWN:''}<div class="pn">${g.length>3?g.length+' tied':g.map(p=>esc(p.name)).join(' &amp; ')}</div><div class="pp">${x.v}<small>pts</small></div><div class="box">${BOW}<span>${x.t}</span></div></div>`}).join('');
+  const rest=ranked;
+  $('rows').innerHTML=(S.players.length&&!live?'<p class="hint">The first win unwraps the podium</p>':'')+(ranked.length?rest.map(p=>`<div class="row"><span class="rk">${rk[p.id]}</span><span class="nm">${esc(p.name)}</span><span class="bar"><i style="width:${sc[p.id]/max*100}%"></i></span><span class="pt">${sc[p.id]}<small>pts</small></span></div>`).join(''):'<p class="empty">Add players and the scores show up here.</p>');
   $('players').innerHTML=S.players.map(p=>`<span class="chip">${esc(p.name)}<button data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('')||'<span class="note">No players yet.</span>';
   document.body.classList.toggle('edit',EDIT);
   $('games').innerHTML=S.games.map(g=>{
