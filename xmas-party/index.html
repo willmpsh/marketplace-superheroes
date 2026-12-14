@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MPSH Xmas party scores</title>
-<meta name="claude:search" content="A Christmas party scoreboard for eight games. The host adds players, ticks who entered each game and picks the winner, who gets one point. Guests see a read-only live leaderboard ranking everyone by wins, on a festive red and pine green page.">
+<meta name="claude:search" content="A Christmas party scoreboard for eight games. The host adds players, ticks who entered each game and picks the winner, who gets 10 points. Guests see a read-only live leaderboard ranking everyone by wins, on a festive red and pine green page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style id="css">
@@ -21,13 +21,13 @@ h1{font:700 clamp(36px,6vw,56px)/1.05 "Mountains of Christmas",Georgia,serif;mar
 header p{margin:0;max-width:60ch;font-size:17px;opacity:.95}
 h2{font-size:22px;margin:0 0 14px}
 #board{background:var(--pine);color:#fff}
-.row{display:grid;grid-template-columns:2.2em minmax(0,9em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:8px 0;font-size:18px}
+.row{display:grid;grid-template-columns:2.2em minmax(0,9em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:8px 0;font-size:18px}
 .rk{font-weight:800;opacity:.7;text-align:right}
 .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar{height:26px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:#fff;border-radius:6px;transition:width .4s}
 .lead .bar i{background:var(--gold)}.lead .nm{color:var(--gold)}
-.pt{font-weight:800;font-size:22px;text-align:right}
+.pt{font-weight:800;font-size:22px;text-align:right;white-space:nowrap}.pt small{font-size:13px;font-weight:600;opacity:.8}
 .empty{opacity:.85;font-size:17px}
 input,select,button{font:inherit;font-size:16px}
 input,select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
@@ -59,7 +59,7 @@ body:not(.edit) .ed{display:none}
 .res.none{color:var(--mute);font-weight:400;font-size:16px}
 .who{color:var(--mute);font-size:14px}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
-@media(max-width:520px){.row{grid-template-columns:1.6em minmax(0,6.5em) minmax(0,1fr) 2em;font-size:16px}}
+@media(max-width:520px){.row{grid-template-columns:1.6em minmax(0,6.5em) minmax(0,1fr) 3.6em;font-size:16px}}
 </style>
 </head>
 <body>
@@ -67,7 +67,7 @@ body:not(.edit) .ed{display:none}
 <svg class="snow" aria-hidden="true" viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><g fill="#fff"><circle cx="20" cy="20" r="3"/><circle cx="70" cy="80" r="2"/><circle cx="130" cy="30" r="4"/><circle cx="190" cy="95" r="2.5"/><circle cx="250" cy="15" r="3"/><circle cx="300" cy="70" r="4"/><circle cx="360" cy="25" r="2"/><circle cx="385" cy="100" r="3"/><circle cx="105" cy="110" r="3"/><circle cx="225" cy="55" r="2"/></g></svg>
 <div class="in">
 <h1>MPSH Christmas games</h1>
-<p>Eight games, one point per win. Most points at the end takes the crown.</p>
+<p>Eight games, 10 points per win. Most points at the end takes the crown.</p>
 </div>
 </header>
 <section id="board" class="band"><div class="in"><h2>Leaderboard</h2><div id="rows"></div></div></section>
@@ -101,7 +101,7 @@ const PRISTINE={css:$('css').textContent,app:$('app').textContent,body:null};
 // capture static body markup before render (only fixed sections, no user data)
 PRISTINE.body=[...document.body.children].filter(e=>e.tagName!=='SCRIPT').map(e=>e.outerHTML).join('\n');
 
-const score=()=>{const m={};S.players.forEach(p=>m[p.id]=0);S.games.forEach(g=>{if(g.winner&&m[g.winner]!=null)m[g.winner]++});return m};
+const score=()=>{const m={};S.players.forEach(p=>m[p.id]=0);S.games.forEach(g=>{if(g.winner&&m[g.winner]!=null)m[g.winner]+=10});return m};
 const nameOf=id=>(S.players.find(p=>p.id===id)||{}).name||'';
 
 function render(){
@@ -112,7 +112,7 @@ function render(){
   let rank=0,prev=-1;
   $('rows').innerHTML=ranked.length?ranked.map((p,i)=>{if(sc[p.id]!==prev){rank=i+1;prev=sc[p.id]}
     const lead=top>0&&sc[p.id]===top;
-    return `<div class="row${lead?' lead':''}"><span class="rk">${rank}</span><span class="nm">${esc(p.name)}</span><span class="bar"><i style="width:${sc[p.id]/max*100}%"></i></span><span class="pt">${sc[p.id]}</span></div>`}).join(''):'<p class="empty">Add players below and the scores show up here.</p>';
+    return `<div class="row${lead?' lead':''}"><span class="rk">${rank}</span><span class="nm">${esc(p.name)}</span><span class="bar"><i style="width:${sc[p.id]/max*100}%"></i></span><span class="pt">${sc[p.id]}<small> pts</small></span></div>`}).join(''):'<p class="empty">Add players below and the scores show up here.</p>';
   $('players').innerHTML=S.players.map(p=>`<span class="chip">${esc(p.name)}<button data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('')||'<span class="note">No players yet.</span>';
   document.body.classList.toggle('edit',EDIT);
   $('games').innerHTML=S.games.map(g=>{
