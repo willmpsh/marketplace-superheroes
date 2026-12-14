@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPSH Xmas party scores</title>
+<meta name="claude:search" content="A Christmas party scoreboard for eight games. The host adds players, ticks who entered each game and picks the winner, who gets one point. Guests see a read-only live leaderboard ranking everyone by wins, on a festive red and pine green page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style id="css">
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f0,#140d0d);--ink:light-dark(#1d1414,#f6ede4);--red:#a4161a;--pine:#14452f;--gold:#f2c14e;--card:light-dark(#fff,#221616);--line:light-dark(#e6dccf,#3a2626);--mute:light-dark(#6b5a55,#bfaea6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--red);color:#fff;position:relative;overflow:hidden}
+header svg.snow{position:absolute;inset:0;width:100%;height:100%;opacity:.18;pointer-events:none}
+h1{font:700 clamp(36px,6vw,56px)/1.05 "Mountains of Christmas",Georgia,serif;margin:0 0 6px}
+header p{margin:0;max-width:60ch;font-size:17px;opacity:.95}
+h2{font-size:22px;margin:0 0 14px}
+#board{background:var(--pine);color:#fff}
+.row{display:grid;grid-template-columns:2.2em minmax(0,9em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:8px 0;font-size:18px}
+.rk{font-weight:800;opacity:.7;text-align:right}
+.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:26px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:6px;transition:width .4s}
+.lead .bar i{background:var(--gold)}.lead .nm{color:var(--gold)}
+.pt{font-weight:800;font-size:22px;text-align:right}
+.empty{opacity:.85;font-size:17px}
+input,select,button{font:inherit;font-size:16px}
+input,select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+button{min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+form input{flex:1 1 220px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 8px 6px 14px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-weight:600}
+.chip button{min-height:30px;width:30px;padding:0;border-radius:50%;background:transparent;color:var(--mute);font-size:20px;line-height:1}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.game{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.game.won{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.gname{font-weight:800;font-size:18px;border-color:transparent;padding-inline:6px;width:100%}
+.gname:hover,.gname:focus{border-color:var(--line)}
+.lbl{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.tog{min-height:38px;padding:6px 12px;border-radius:999px;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:600;font-size:15px}
+.tog[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.win{display:flex;gap:8px;align-items:center}
+.win select{flex:1}
+.star{width:28px;height:28px;flex:none}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{color:var(--mute);font-size:14px}
+#confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+#confirm.on{display:flex}
+body:not(.edit) .ed{display:none}
+.res{font-size:18px;font-weight:700;display:flex;gap:8px;align-items:center}
+.res.none{color:var(--mute);font-weight:400;font-size:16px}
+.who{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:520px){.row{grid-template-columns:1.6em minmax(0,6.5em) minmax(0,1fr) 2em;font-size:16px}}
+</style>
+</head>
+<body>
+<header class="band">
+<svg class="snow" aria-hidden="true" viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><g fill="#fff"><circle cx="20" cy="20" r="3"/><circle cx="70" cy="80" r="2"/><circle cx="130" cy="30" r="4"/><circle cx="190" cy="95" r="2.5"/><circle cx="250" cy="15" r="3"/><circle cx="300" cy="70" r="4"/><circle cx="360" cy="25" r="2"/><circle cx="385" cy="100" r="3"/><circle cx="105" cy="110" r="3"/><circle cx="225" cy="55" r="2"/></g></svg>
+<div class="in">
+<h1>MPSH Christmas games</h1>
+<p>Eight games, one point per win. Most points at the end takes the crown.</p>
+</div>
+</header>
+<section id="board" class="band"><div class="in"><h2>Leaderboard</h2><div id="rows"></div></div></section>
+<section class="band ed"><div class="in">
+<h2>Players</h2>
+<form id="addf"><input id="pname" placeholder="Name, or several separated by commas" autocomplete="off" aria-label="Player name"><button>Add</button></form>
+<div id="players" class="chips"></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Games</h2>
+<div id="games" class="games"></div>
+</div></section>
+<section class="band ed" style="padding-top:0"><div class="in tools">
+<button class="ghost" id="undo">Undo</button>
+<button class="ghost" id="reset">Reset everything</button>
+<span id="confirm"><span>Clear all players and results?</span><button id="yes">Yes, reset</button><button class="ghost" id="no">Cancel</button></span>
+<span class="note" id="status"></span>
+</div></section>
+<script type="application/json" id="state">null</script>
+<script id="app">
+{
+const STAR='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2c14e" stroke="#b8860b" stroke-width="1" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fresh=()=>({players:[],games:Array.from({length:8},(_,i)=>({id:'g'+(i+1),name:'Game '+(i+1),entrants:[],winner:null}))});
+const $=id=>document.getElementById(id);
+let saved=null;try{saved=JSON.parse($('state').textContent)}catch(e){}
+let S=saved||fresh();
+try{if(!saved){const l=JSON.parse(localStorage.getItem('mpsh-xmas')||'null');if(l)S=l}}catch(e){}
+let hist=[],EDIT=false;
+const PRISTINE={css:$('css').textContent,app:$('app').textContent,body:null};
+// capture static body markup before render (only fixed sections, no user data)
+PRISTINE.body=[...document.body.children].filter(e=>e.tagName!=='SCRIPT').map(e=>e.outerHTML).join('\n');
+
+const score=()=>{const m={};S.players.forEach(p=>m[p.id]=0);S.games.forEach(g=>{if(g.winner&&m[g.winner]!=null)m[g.winner]++});return m};
+const nameOf=id=>(S.players.find(p=>p.id===id)||{}).name||'';
+
+function render(){
+  const sc=score();
+  const ranked=[...S.players].sort((a,b)=>sc[b.id]-sc[a.id]||a.name.localeCompare(b.name));
+  const max=Math.max(1,...ranked.map(p=>sc[p.id]));
+  const top=ranked.length?sc[ranked[0].id]:0;
+  let rank=0,prev=-1;
+  $('rows').innerHTML=ranked.length?ranked.map((p,i)=>{if(sc[p.id]!==prev){rank=i+1;prev=sc[p.id]}
+    const lead=top>0&&sc[p.id]===top;
+    return `<div class="row${lead?' lead':''}"><span class="rk">${rank}</span><span class="nm">${esc(p.name)}</span><span class="bar"><i style="width:${sc[p.id]/max*100}%"></i></span><span class="pt">${sc[p.id]}</span></div>`}).join(''):'<p class="empty">Add players below and the scores show up here.</p>';
+  $('players').innerHTML=S.players.map(p=>`<span class="chip">${esc(p.name)}<button data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('')||'<span class="note">No players yet.</span>';
+  document.body.classList.toggle('edit',EDIT);
+  $('games').innerHTML=S.games.map(g=>{
+    const ents=g.entrants.filter(id=>S.players.some(p=>p.id===id));
+    if(!EDIT)return `<div class="game${g.winner?' won':''}"><div class="gname" style="padding:0">${esc(g.name)}</div>
+      <div class="res${g.winner?'':' none'}">${g.winner?STAR+esc(nameOf(g.winner)):'Not played yet'}</div>
+      ${ents.length?`<div class="who">Played: ${ents.map(id=>esc(nameOf(id))).join(', ')}</div>`:''}</div>`;
+    return `<div class="game${g.winner?' won':''}">
+      <input class="gname" id="n-${g.id}" data-gn="${g.id}" value="${esc(g.name)}" aria-label="Game name">
+      <div><div class="lbl">Who's playing (${ents.length})</div><div class="chips">${S.players.map(p=>`<button class="tog" data-g="${g.id}" data-p="${esc(p.id)}" aria-pressed="${ents.includes(p.id)}">${esc(p.name)}</button>`).join('')||'<span class="note">Add players first.</span>'}</div></div>
+      <div><div class="lbl">Winner</div><div class="win">${g.winner?STAR:''}<select id="w-${g.id}" data-w="${g.id}" ${ents.length?'':'disabled'}><option value="">${ents.length?'Pick the winner':'Tick players first'}</option>${ents.map(id=>`<option value="${esc(id)}" ${g.winner===id?'selected':''}>${esc(nameOf(id))}</option>`).join('')}</select></div></div>
+    </div>`}).join('');
+  $('undo').disabled=!hist.length;
+}
+
+let timer=null,art=null;
+function buildHtml(){
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  const head=document.head.querySelector('title').outerHTML;
+  return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${head}\n${document.head.querySelector('meta[name="claude:search"]').outerHTML}\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">\n<style id="css">${PRISTINE.css}</style>\n</head>\n<body>\n${PRISTINE.body}\n<script type="application/json" id="state">${json}<\/script>\n<script id="app">${PRISTINE.app}<\/script>\n</body>\n</html>`;
+}
+function save(){
+  try{localStorage.setItem('mpsh-xmas',JSON.stringify(S))}catch(e){}
+  if(!art){$('status').textContent='Saved on this device';return}
+  clearTimeout(timer);$('status').textContent='Saving…';
+  timer=setTimeout(async()=>{try{await art.publish(buildHtml());$('status').textContent='Saved'}catch(e){$('status').textContent=(e&&/not_(granted|writer)/.test(String(e.code||e.message)))?'View only':'Saved on this device'}},900);
+}
+function change(fn){hist.push(JSON.stringify(S));if(hist.length>50)hist.shift();fn();render();save()}
+
+$('addf').addEventListener('submit',e=>{e.preventDefault();const v=$('pname').value.split(',').map(s=>s.trim()).filter(Boolean);if(!v.length)return;
+  change(()=>v.forEach(n=>{if(!S.players.some(p=>p.name.toLowerCase()===n.toLowerCase()))S.players.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n.slice(0,40)})}));
+  $('pname').value='';$('pname').focus()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rm){const id=b.dataset.rm;change(()=>{S.players=S.players.filter(p=>p.id!==id);S.games.forEach(g=>{g.entrants=g.entrants.filter(x=>x!==id);if(g.winner===id)g.winner=null})})}
+  else if(b.dataset.g){const g=S.games.find(x=>x.id===b.dataset.g),id=b.dataset.p;change(()=>{if(g.entrants.includes(id)){g.entrants=g.entrants.filter(x=>x!==id);if(g.winner===id)g.winner=null}else g.entrants.push(id)})}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.w){const g=S.games.find(x=>x.id===t.dataset.w);change(()=>g.winner=t.value||null)}
+  else if(t.dataset.gn){const g=S.games.find(x=>x.id===t.dataset.gn);const v=t.value.trim().slice(0,40)||g.name;change(()=>g.name=v)}
+});
+$('undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());render();save()});
+$('reset').addEventListener('click',()=>$('confirm').classList.add('on'));
+$('no').addEventListener('click',()=>$('confirm').classList.remove('on'));
+$('yes').addEventListener('click',()=>{$('confirm').classList.remove('on');change(()=>S=fresh())});
+
+window.claude?.hot?.snapshot?.(()=>S);
+render();
+(async()=>{let u=null;try{u=await window.claude?.use?.('user')}catch(e){}
+  let ok=false;try{ok=!!(u&&((await u.isOwner())||(await u.canEdit())))}catch(e){}
+  if(!ok)return;
+  try{art=await window.claude?.use?.('artifact')||null}catch(e){art=null}
+  EDIT=true;render();
+  $('status').textContent=art?'Only you can edit. Everyone else sees results live.':'Saved on this device'})();
+}
+</script>
+</body>
+</html>
