@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MPSH Xmas party scores</title>
-<meta name="claude:search" content="A Christmas party scoreboard for eight games. The host adds players and picks the winner of each game, who gets 10 points. Guests see a read-only live leaderboard ranking everyone by wins, on a festive red and pine green page.">
+<meta name="claude:search" content="A Christmas party scoreboard for ten games. The host adds players and picks the winner of each game, who gets 10 points. Guests see a read-only live leaderboard ranking everyone by wins, on a festive red and pine green page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style id="css">
@@ -67,7 +67,7 @@ body:not(.edit) .ed{display:none}
 <svg class="snow" aria-hidden="true" viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><g fill="#fff"><circle cx="20" cy="20" r="3"/><circle cx="70" cy="80" r="2"/><circle cx="130" cy="30" r="4"/><circle cx="190" cy="95" r="2.5"/><circle cx="250" cy="15" r="3"/><circle cx="300" cy="70" r="4"/><circle cx="360" cy="25" r="2"/><circle cx="385" cy="100" r="3"/><circle cx="105" cy="110" r="3"/><circle cx="225" cy="55" r="2"/></g></svg>
 <div class="in">
 <h1>MPSH Christmas games</h1>
-<p>Eight games, 10 points per win. Most points at the end takes the crown.</p>
+<p>Ten games, 10 points per win. Most points at the end takes the crown.</p>
 </div>
 </header>
 <section id="board" class="band"><div class="in"><h2>Leaderboard</h2><div id="rows"></div></div></section>
@@ -86,12 +86,13 @@ body:not(.edit) .ed{display:none}
 <span id="confirm"><span>Clear all players and results?</span><button id="yes">Yes, reset</button><button class="ghost" id="no">Cancel</button></span>
 <span class="note" id="status"></span>
 </div></section>
-<script type="application/json" id="state">{"players":[{"id":"p1","name":"Rob Saint Moliak"},{"id":"p2","name":"Elaine"},{"id":"p3","name":"Paul Champ"},{"id":"p4","name":"Mike Sieben"},{"id":"p5","name":"Tony McGuire"},{"id":"p6","name":"Michelle Belarma"},{"id":"p7","name":"Barbara Myszka"},{"id":"p8","name":"Jesse Francisco"},{"id":"p9","name":"Stephen Somers"},{"id":"p10","name":"Lisa Somers"},{"id":"p11","name":"Will E"},{"id":"p12","name":"Annie W"},{"id":"p13","name":"Josh"}],"games":[{"id":"g1","name":"Game 1","entrants":[],"winner":null},{"id":"g2","name":"Game 2","entrants":[],"winner":null},{"id":"g3","name":"Game 3","entrants":[],"winner":null},{"id":"g4","name":"Game 4","entrants":[],"winner":null},{"id":"g5","name":"Game 5","entrants":[],"winner":null},{"id":"g6","name":"Game 6","entrants":[],"winner":null},{"id":"g7","name":"Game 7","entrants":[],"winner":null},{"id":"g8","name":"Game 8","entrants":[],"winner":null}]}</script>
+<script type="application/json" id="state">{"players":[{"id":"p1","name":"Rob Saint Moliak"},{"id":"p2","name":"Elaine"},{"id":"p3","name":"Paul Champ"},{"id":"p4","name":"Mike Sieben"},{"id":"p5","name":"Tony McGuire"},{"id":"p6","name":"Michelle Belarma"},{"id":"p7","name":"Barbara Myszka"},{"id":"p8","name":"Jesse Francisco"},{"id":"p9","name":"Stephen Somers"},{"id":"p10","name":"Lisa Somers"},{"id":"p11","name":"Will E"},{"id":"p12","name":"Annie W"},{"id":"p13","name":"Josh"}],"games":[{"id":"g1","name":"Xmas Bingo Round 1","entrants":[],"winner":null},{"id":"g2","name":"Xmas Bingo Round 2","entrants":[],"winner":null},{"id":"g3","name":"Heads and Shoulders Music Quiz Round 1","entrants":[],"winner":null},{"id":"g4","name":"Heads and Shoulders Music Quiz Round 2","entrants":[],"winner":null},{"id":"g5","name":"Racing Round 1","entrants":[],"winner":null},{"id":"g6","name":"Racing Round 2","entrants":[],"winner":null},{"id":"g7","name":"Racing Round 3","entrants":[],"winner":null},{"id":"g8","name":"Racing Round 4","entrants":[],"winner":null},{"id":"g9","name":"Racing Round 5","entrants":[],"winner":null},{"id":"g10","name":"Racing Round 6","entrants":[],"winner":null}]}</script>
 <script id="app">
 {
 const STAR='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2c14e" stroke="#b8860b" stroke-width="1" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=()=>({players:[],games:Array.from({length:8},(_,i)=>({id:'g'+(i+1),name:'Game '+(i+1),entrants:[],winner:null}))});
+const GN=["Xmas Bingo Round 1", "Xmas Bingo Round 2", "Heads and Shoulders Music Quiz Round 1", "Heads and Shoulders Music Quiz Round 2", "Racing Round 1", "Racing Round 2", "Racing Round 3", "Racing Round 4", "Racing Round 5", "Racing Round 6"];
+const fresh=()=>({players:[],games:GN.map((n,i)=>({id:'g'+(i+1),name:n,entrants:[],winner:null}))});
 const $=id=>document.getElementById(id);
 let saved=null;try{saved=JSON.parse($('state').textContent)}catch(e){}
 let S=saved||fresh();
