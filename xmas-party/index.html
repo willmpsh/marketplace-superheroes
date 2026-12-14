@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MPSH Xmas party scores</title>
-<meta name="claude:search" content="A Christmas party scoreboard for eight games. The host adds players, ticks who entered each game and picks the winner, who gets 10 points. Guests see a read-only live leaderboard ranking everyone by wins, on a festive red and pine green page.">
+<meta name="claude:search" content="A Christmas party scoreboard for eight games. The host adds players and picks the winner of each game, who gets 10 points. Guests see a read-only live leaderboard ranking everyone by wins, on a festive red and pine green page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style id="css">
@@ -116,14 +116,12 @@ function render(){
   $('players').innerHTML=S.players.map(p=>`<span class="chip">${esc(p.name)}<button data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('')||'<span class="note">No players yet.</span>';
   document.body.classList.toggle('edit',EDIT);
   $('games').innerHTML=S.games.map(g=>{
-    const ents=g.entrants.filter(id=>S.players.some(p=>p.id===id));
     if(!EDIT)return `<div class="game${g.winner?' won':''}"><div class="gname" style="padding:0">${esc(g.name)}</div>
       <div class="res${g.winner?'':' none'}">${g.winner?STAR+esc(nameOf(g.winner)):'Not played yet'}</div>
-      ${ents.length?`<div class="who">Played: ${ents.map(id=>esc(nameOf(id))).join(', ')}</div>`:''}</div>`;
+</div>`;
     return `<div class="game${g.winner?' won':''}">
       <input class="gname" id="n-${g.id}" data-gn="${g.id}" value="${esc(g.name)}" aria-label="Game name">
-      <div><div class="lbl">Who's playing (${ents.length})</div><div class="chips">${S.players.map(p=>`<button class="tog" data-g="${g.id}" data-p="${esc(p.id)}" aria-pressed="${ents.includes(p.id)}">${esc(p.name)}</button>`).join('')||'<span class="note">Add players first.</span>'}</div></div>
-      <div><div class="lbl">Winner</div><div class="win">${g.winner?STAR:''}<select id="w-${g.id}" data-w="${g.id}" ${ents.length?'':'disabled'}><option value="">${ents.length?'Pick the winner':'Tick players first'}</option>${ents.map(id=>`<option value="${esc(id)}" ${g.winner===id?'selected':''}>${esc(nameOf(id))}</option>`).join('')}</select></div></div>
+      <div><div class="lbl">Winner</div><div class="win">${g.winner?STAR:''}<select id="w-${g.id}" data-w="${g.id}" ${S.players.length?'':'disabled'}><option value="">${S.players.length?'Pick the winner':'Add players first'}</option>${S.players.map(p=>`<option value="${esc(p.id)}" ${g.winner===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div></div>
     </div>`}).join('');
   $('undo').disabled=!hist.length;
 }
