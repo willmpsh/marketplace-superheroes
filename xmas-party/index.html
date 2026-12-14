@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MPSH Xmas party scores</title>
-<meta name="claude:search" content="A Christmas party scoreboard for ten games. The host adds players and picks the winner of each game, who gets 10 points. In race rounds each player backs an option and everyone who backed the winning option gets 10 points. Guests see a read-only live leaderboard with a present-box podium for first, second and last place, candy-cane score bars, falling snow and twinkling lights.">
+<meta name="claude:search" content="A Christmas party scoreboard for ten games. The host adds players and picks the winner of each game, who gets 10 points. In race rounds each player backs an option and everyone who backed the winning option gets 10 points. Tiebreaker games add 1 point. Guests see a read-only live leaderboard with a present-box podium for first, second and last place, candy-cane score bars, falling snow and twinkling lights.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style id="css">
@@ -75,6 +75,7 @@ form input{flex:1 1 240px}
 .lid svg{position:absolute;right:2px;top:4px;width:54px;height:32px;z-index:1}
 .gname{font-weight:800;font-size:19px;line-height:1.2;background:transparent;color:inherit;border-color:transparent;padding:6px;width:100%;min-height:40px}
 input.gname:hover,input.gname:focus{border-color:rgba(255,255,255,.7);background:rgba(0,0,0,.12)}
+.game.tb{--c:repeating-linear-gradient(45deg,#d7263d 0 16px,#9e1328 16px 32px);--t:#fff}
 .gbody{padding:14px;display:flex;flex-direction:column;gap:12px}
 .game.won{box-shadow:0 0 0 4px var(--gold),0 10px 0 rgba(0,0,0,.25)}
 .lbl{font-size:14px;color:var(--mute);font-weight:700;margin-bottom:6px}
@@ -133,6 +134,7 @@ footer{text-align:center;padding:10px 16px 40px;font:700 28px "Mountains of Chri
 <div id="games" class="games"></div>
 </div></section>
 <section class="band ed" style="padding-top:0"><div class="in tools">
+<button id="addtb">Add a tiebreaker</button>
 <button class="ghost" id="undo">Undo</button>
 <button class="ghost" id="reset">Reset everything</button>
 <span id="confirm"><span>Clear all players and results?</span><button id="yes">Yes, reset</button><button class="ghost" id="no">Cancel</button></span>
@@ -163,7 +165,7 @@ PRISTINE.body=[...document.body.children].filter(e=>e.tagName!=='SCRIPT').map(e=
  let f='';for(let i=0;i<40;i++){const s=2+Math.random()*5;f+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;animation-duration:${(7+Math.random()*9).toFixed(1)}s;animation-delay:-${(Math.random()*16).toFixed(1)}s"></i>`}
  $('snow').innerHTML=f}
 
-const score=()=>{const m={};S.players.forEach(p=>m[p.id]=0);S.games.forEach(g=>{if(g.race){if(g.winOpt!=null)for(const id in g.picks)if(g.picks[id]===g.winOpt&&m[id]!=null)m[id]+=10}else if(g.winner&&m[g.winner]!=null)m[g.winner]+=10});return m};
+const score=()=>{const m={};S.players.forEach(p=>m[p.id]=0);S.games.forEach(g=>{if(g.race){if(g.winOpt!=null)for(const id in g.picks)if(g.picks[id]===g.winOpt&&m[id]!=null)m[id]+=10}else if(g.winner&&m[g.winner]!=null)m[g.winner]+=g.tb?1:10});return m};
 const backers=g=>g.winOpt==null?[]:S.players.filter(p=>g.picks[p.id]===g.winOpt);
 const nameOf=id=>(S.players.find(p=>p.id===id)||{}).name||'';
 const lid=(g,edit)=>`<div class="lid">${BOW}${edit?`<input class="gname" id="n-${g.id}" data-gn="${g.id}" value="${esc(g.name)}" aria-label="Game name">`:`<div class="gname">${esc(g.name)}</div>`}</div>`;
@@ -202,9 +204,11 @@ function render(){
   document.body.classList.toggle('edit',EDIT);
   $('games').innerHTML=S.games.map(g=>{
     if(g.race)return raceCard(g);
-    if(!EDIT)return `<div class="game${g.winner?' won':''}">${lid(g,false)}<div class="gbody"><div class="res${g.winner?'':' none'}">${g.winner?STAR+esc(nameOf(g.winner)):'Not played yet'}</div></div></div>`;
-    return `<div class="game${g.winner?' won':''}">${lid(g,true)}<div class="gbody">
+    const tbn=g.tb?'<div class="who">Tiebreaker: the winner gets 1 point, enough to beat the people they were tied with.</div>':'';
+    if(!EDIT)return `<div class="game${g.tb?' tb':''}${g.winner?' won':''}">${lid(g,false)}<div class="gbody"><div class="res${g.winner?'':' none'}">${g.winner?STAR+esc(nameOf(g.winner)):'Not played yet'}</div>${tbn}</div></div>`;
+    return `<div class="game${g.tb?' tb':''}${g.winner?' won':''}">${lid(g,true)}<div class="gbody">${tbn}
       <div><div class="lbl">Winner</div><div class="win">${g.winner?STAR:''}<select id="w-${g.id}" data-w="${g.id}" ${S.players.length?'':'disabled'}><option value="">${S.players.length?'Pick the winner':'Add players first'}</option>${S.players.map(p=>`<option value="${esc(p.id)}" ${g.winner===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div></div>
+      ${g.tb?`<button class="ghost" data-rt="${g.id}">Remove this tiebreaker</button>`:''}
     </div></div>`}).join('');
   $('undo').disabled=!hist.length;
 }
@@ -229,6 +233,7 @@ function addOpts(gid){const g=S.games.find(x=>x.id===gid),v=$('o-'+gid).value.sp
   change(()=>v.forEach(o=>{if(!g.options.includes(o))g.options.push(o)}));const i=$('o-'+gid);if(i)i.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.rm){const id=b.dataset.rm;change(()=>{S.players=S.players.filter(p=>p.id!==id);S.games.forEach(g=>{if(g.race){delete g.picks[id];return}g.entrants=g.entrants.filter(x=>x!==id);if(g.winner===id)g.winner=null})})}
+  else if(b.dataset.rt){const id=b.dataset.rt;change(()=>S.games=S.games.filter(g=>g.id!==id))}
   else if(b.dataset.ao)addOpts(b.dataset.ao);
   else if(b.dataset.ro){const g=S.games.find(x=>x.id===b.dataset.ro),o=g.options[+b.dataset.i];change(()=>{g.options=g.options.filter(x=>x!==o);for(const k in g.picks)if(g.picks[k]===o)delete g.picks[k];if(g.winOpt===o)g.winOpt=null})}
 });
@@ -239,6 +244,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.w){const g=S.games.find(x=>x.id===t.dataset.w);change(()=>g.winner=t.value||null)}
   else if(t.dataset.gn){const g=S.games.find(x=>x.id===t.dataset.gn);const v=t.value.trim().slice(0,60)||g.name;change(()=>g.name=v)}
 });
+$('addtb').addEventListener('click',()=>change(()=>{const n=S.games.filter(g=>g.tb).length+1;S.games.push({id:'t'+Date.now().toString(36),name:'Tiebreaker '+n,tb:true,entrants:[],winner:null})}));
 $('undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());render();save()});
 $('reset').addEventListener('click',()=>$('confirm').classList.add('on'));
 $('no').addEventListener('click',()=>$('confirm').classList.remove('on'));
