@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MPSH Xmas party scores</title>
-<meta name="claude:search" content="A Christmas party scoreboard for ten games. The host adds players and picks the winner of each game, who gets 10 points. Guests see a read-only live leaderboard ranking everyone by wins, on a festive red and pine green page.">
+<meta name="claude:search" content="A Christmas party scoreboard for ten games. The host adds players and picks the winner of each game, who gets 10 points. In race rounds each player backs an option and everyone who backed the winning option gets 10 points. Guests see a read-only live leaderboard ranking everyone by wins, on a festive red and pine green page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style id="css">
@@ -58,6 +58,13 @@ body:not(.edit) .ed{display:none}
 .res{font-size:18px;font-weight:700;display:flex;gap:8px;align-items:center}
 .res.none{color:var(--mute);font-weight:400;font-size:16px}
 .who{color:var(--mute);font-size:14px}
+.game.race{grid-column:1/-1}
+.addo{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.addo input{flex:1 1 200px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px 16px}
+.pk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center}
+.pk span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk select{min-height:40px;padding:6px 8px}
+.pk select.set{border-color:var(--pine)}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 @media(max-width:520px){.row{grid-template-columns:1.6em minmax(0,6.5em) minmax(0,1fr) 3.6em;font-size:16px}}
 </style>
@@ -86,13 +93,13 @@ body:not(.edit) .ed{display:none}
 <span id="confirm"><span>Clear all players and results?</span><button id="yes">Yes, reset</button><button class="ghost" id="no">Cancel</button></span>
 <span class="note" id="status"></span>
 </div></section>
-<script type="application/json" id="state">{"players":[{"id":"p1","name":"Rob Saint Moliak"},{"id":"p2","name":"Elaine"},{"id":"p3","name":"Paul Champ"},{"id":"p4","name":"Mike Sieben"},{"id":"p5","name":"Tony McGuire"},{"id":"p6","name":"Michelle Belarma"},{"id":"p7","name":"Barbara Myszka"},{"id":"p8","name":"Jesse Francisco"},{"id":"p9","name":"Stephen Somers"},{"id":"p10","name":"Lisa Somers"},{"id":"p11","name":"Will E"},{"id":"p12","name":"Annie W"},{"id":"p13","name":"Josh"}],"games":[{"id":"g1","name":"Xmas Bingo Round 1","entrants":[],"winner":null},{"id":"g2","name":"Xmas Bingo Round 2","entrants":[],"winner":null},{"id":"g3","name":"Heads and Shoulders Music Quiz Round 1","entrants":[],"winner":null},{"id":"g4","name":"Heads and Shoulders Music Quiz Round 2","entrants":[],"winner":null},{"id":"g5","name":"Racing Round 1","entrants":[],"winner":null},{"id":"g6","name":"Racing Round 2","entrants":[],"winner":null},{"id":"g7","name":"Racing Round 3","entrants":[],"winner":null},{"id":"g8","name":"Racing Round 4","entrants":[],"winner":null},{"id":"g9","name":"Racing Round 5","entrants":[],"winner":null},{"id":"g10","name":"Racing Round 6","entrants":[],"winner":null}]}</script>
+<script type="application/json" id="state">{"players":[{"id":"p1","name":"Rob Saint Moliak"},{"id":"p2","name":"Elaine"},{"id":"p3","name":"Paul Champ"},{"id":"p4","name":"Mike Sieben"},{"id":"p5","name":"Tony McGuire"},{"id":"p6","name":"Michelle Belarma"},{"id":"p7","name":"Barbara Myszka"},{"id":"p8","name":"Jesse Francisco"},{"id":"p9","name":"Stephen Somers"},{"id":"p10","name":"Lisa Somers"},{"id":"p11","name":"Will E"},{"id":"p12","name":"Annie W"},{"id":"p13","name":"Josh"}],"games":[{"id":"g1","name":"Xmas Bingo Round 1","entrants":[],"winner":null},{"id":"g2","name":"Xmas Bingo Round 2","entrants":[],"winner":null},{"id":"g3","name":"Heads and Shoulders Music Quiz Round 1","entrants":[],"winner":null},{"id":"g4","name":"Heads and Shoulders Music Quiz Round 2","entrants":[],"winner":null},{"id":"g5","name":"Racing Round 1","entrants":[],"winner":null,"race":true,"options":[],"picks":{},"winOpt":null},{"id":"g6","name":"Racing Round 2","entrants":[],"winner":null,"race":true,"options":[],"picks":{},"winOpt":null},{"id":"g7","name":"Racing Round 3","entrants":[],"winner":null,"race":true,"options":[],"picks":{},"winOpt":null},{"id":"g8","name":"Racing Round 4","entrants":[],"winner":null,"race":true,"options":[],"picks":{},"winOpt":null},{"id":"g9","name":"Racing Round 5","entrants":[],"winner":null,"race":true,"options":[],"picks":{},"winOpt":null},{"id":"g10","name":"Racing Round 6","entrants":[],"winner":null,"race":true,"options":[],"picks":{},"winOpt":null}]}</script>
 <script id="app">
 {
 const STAR='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2c14e" stroke="#b8860b" stroke-width="1" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GN=["Xmas Bingo Round 1", "Xmas Bingo Round 2", "Heads and Shoulders Music Quiz Round 1", "Heads and Shoulders Music Quiz Round 2", "Racing Round 1", "Racing Round 2", "Racing Round 3", "Racing Round 4", "Racing Round 5", "Racing Round 6"];
-const fresh=()=>({players:[],games:GN.map((n,i)=>({id:'g'+(i+1),name:n,entrants:[],winner:null}))});
+const fresh=()=>({players:[],games:GN.map((n,i)=>i>=4?{id:'g'+(i+1),name:n,race:true,options:[],picks:{},winOpt:null}:{id:'g'+(i+1),name:n,entrants:[],winner:null})});
 const $=id=>document.getElementById(id);
 let saved=null;try{saved=JSON.parse($('state').textContent)}catch(e){}
 let S=saved||fresh();
@@ -102,9 +109,26 @@ const PRISTINE={css:$('css').textContent,app:$('app').textContent,body:null};
 // capture static body markup before render (only fixed sections, no user data)
 PRISTINE.body=[...document.body.children].filter(e=>e.tagName!=='SCRIPT').map(e=>e.outerHTML).join('\n');
 
-const score=()=>{const m={};S.players.forEach(p=>m[p.id]=0);S.games.forEach(g=>{if(g.winner&&m[g.winner]!=null)m[g.winner]+=10});return m};
+const score=()=>{const m={};S.players.forEach(p=>m[p.id]=0);S.games.forEach(g=>{if(g.race){if(g.winOpt!=null)for(const id in g.picks)if(g.picks[id]===g.winOpt&&m[id]!=null)m[id]+=10}else if(g.winner&&m[g.winner]!=null)m[g.winner]+=10});return m};
+const backers=g=>g.winOpt==null?[]:S.players.filter(p=>g.picks[p.id]===g.winOpt);
 const nameOf=id=>(S.players.find(p=>p.id===id)||{}).name||'';
 
+function raceCard(g){
+  const done=g.winOpt!=null,b=backers(g);
+  if(!EDIT)return `<div class="game${done?' won':''}"><div class="gname" style="padding:0">${esc(g.name)}</div>
+    <div class="res${done?'':' none'}">${done?STAR+esc(g.winOpt):'Not raced yet'}</div>
+    ${done?`<div class="who">${b.length?'10 pts each: '+b.map(p=>esc(p.name)).join(', '):'Nobody picked the winner'}</div>`:''}</div>`;
+  const opt=(sel,ph)=>`<option value="">${ph}</option>`+g.options.map((o,i)=>`<option value="${i}" ${sel===o?'selected':''}>${esc(o)}</option>`).join('');
+  const n=S.players.filter(p=>g.picks[p.id]!=null).length;
+  return `<div class="game race${done?' won':''}">
+    <input class="gname" id="n-${g.id}" data-gn="${g.id}" value="${esc(g.name)}" aria-label="Game name">
+    <div><div class="lbl">Options</div><div class="chips">${g.options.map((o,i)=>`<span class="chip">${esc(o)}<button data-ro="${g.id}" data-i="${i}" aria-label="Remove ${esc(o)}">×</button></span>`).join('')||'<span class="note">No options yet.</span>'}</div>
+      <div class="addo"><input id="o-${g.id}" data-oi="${g.id}" placeholder="Add options, separated by commas" autocomplete="off" aria-label="New options"><button class="ghost" data-ao="${g.id}">Add</button></div></div>
+    ${g.options.length?`<div><div class="lbl">Picks (${n} of ${S.players.length})</div><div class="picks">${S.players.map(p=>`<label class="pk"><span>${esc(p.name)}</span><select id="k-${g.id}-${esc(p.id)}" data-pk="${g.id}" data-p="${esc(p.id)}" class="${g.picks[p.id]!=null?'set':''}">${opt(g.picks[p.id],'No pick')}</select></label>`).join('')}</div></div>
+    <div><div class="lbl">Winning option</div><div class="win">${done?STAR:''}<select id="w-${g.id}" data-wo="${g.id}">${opt(g.winOpt,'Pick the winning option')}</select></div>
+      ${done?`<div class="who" style="margin-top:6px">${b.length?b.length+' get 10 pts: '+b.map(p=>esc(p.name)).join(', '):'Nobody picked it, no points'}</div>`:''}</div>`:''}
+  </div>`;
+}
 function render(){
   const sc=score();
   const ranked=[...S.players].sort((a,b)=>sc[b.id]-sc[a.id]||a.name.localeCompare(b.name));
@@ -117,6 +141,7 @@ function render(){
   $('players').innerHTML=S.players.map(p=>`<span class="chip">${esc(p.name)}<button data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('')||'<span class="note">No players yet.</span>';
   document.body.classList.toggle('edit',EDIT);
   $('games').innerHTML=S.games.map(g=>{
+    if(g.race)return raceCard(g);
     if(!EDIT)return `<div class="game${g.winner?' won':''}"><div class="gname" style="padding:0">${esc(g.name)}</div>
       <div class="res${g.winner?'':' none'}">${g.winner?STAR+esc(nameOf(g.winner)):'Not played yet'}</div>
 </div>`;
@@ -145,13 +170,21 @@ $('addf').addEventListener('submit',e=>{e.preventDefault();const v=$('pname').va
   change(()=>v.forEach(n=>{if(!S.players.some(p=>p.name.toLowerCase()===n.toLowerCase()))S.players.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n.slice(0,40)})}));
   $('pname').value='';$('pname').focus()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.rm){const id=b.dataset.rm;change(()=>{S.players=S.players.filter(p=>p.id!==id);S.games.forEach(g=>{g.entrants=g.entrants.filter(x=>x!==id);if(g.winner===id)g.winner=null})})}
+  if(b.dataset.rm){const id=b.dataset.rm;change(()=>{S.players=S.players.filter(p=>p.id!==id);S.games.forEach(g=>{if(g.race){delete g.picks[id];return}g.entrants=g.entrants.filter(x=>x!==id);if(g.winner===id)g.winner=null})})}
+  else if(b.dataset.ao)addOpts(b.dataset.ao);
+  else if(b.dataset.ro){const g=S.games.find(x=>x.id===b.dataset.ro),o=g.options[+b.dataset.i];change(()=>{g.options=g.options.filter(x=>x!==o);for(const k in g.picks)if(g.picks[k]===o)delete g.picks[k];if(g.winOpt===o)g.winOpt=null})}
   else if(b.dataset.g){const g=S.games.find(x=>x.id===b.dataset.g),id=b.dataset.p;change(()=>{if(g.entrants.includes(id)){g.entrants=g.entrants.filter(x=>x!==id);if(g.winner===id)g.winner=null}else g.entrants.push(id)})}
 });
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.w){const g=S.games.find(x=>x.id===t.dataset.w);change(()=>g.winner=t.value||null)}
+  if(t.dataset.pk){const g=S.games.find(x=>x.id===t.dataset.pk),id=t.dataset.p;change(()=>{if(t.value==='')delete g.picks[id];else g.picks[id]=g.options[+t.value]})}
+  else if(t.dataset.wo){const g=S.games.find(x=>x.id===t.dataset.wo);change(()=>g.winOpt=t.value===''?null:g.options[+t.value])}
+  else if(t.dataset.oi){}
+  else if(t.dataset.w){const g=S.games.find(x=>x.id===t.dataset.w);change(()=>g.winner=t.value||null)}
   else if(t.dataset.gn){const g=S.games.find(x=>x.id===t.dataset.gn);const v=t.value.trim().slice(0,40)||g.name;change(()=>g.name=v)}
 });
+function addOpts(gid){const g=S.games.find(x=>x.id===gid),v=$('o-'+gid).value.split(',').map(x=>x.trim().slice(0,40)).filter(Boolean);if(!v.length)return;
+  change(()=>v.forEach(o=>{if(!g.options.includes(o))g.options.push(o)}));const i=$('o-'+gid);if(i)i.focus()}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.oi){e.preventDefault();addOpts(e.target.dataset.oi)}});
 $('undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());render();save()});
 $('reset').addEventListener('click',()=>$('confirm').classList.add('on'));
 $('no').addEventListener('click',()=>$('confirm').classList.remove('on'));
